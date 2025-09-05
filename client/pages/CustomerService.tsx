@@ -645,9 +645,9 @@ export default function CustomerService() {
               <SelectValue placeholder="Gender" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="All">All</SelectItem>
-              <SelectItem value="Male">Male</SelectItem>
-              <SelectItem value="Female">Female</SelectItem>
+              <SelectItem key="gender-all" value="All">All</SelectItem>
+              <SelectItem key="gender-male" value="Male">Male</SelectItem>
+              <SelectItem key="gender-female" value="Female">Female</SelectItem>
             </SelectContent>
           </Select>
           <Select
