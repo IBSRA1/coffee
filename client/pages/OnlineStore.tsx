@@ -8,8 +8,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Category = { id: string; name: string };
-type CardItem = { id: string; title: string; description?: string; categoryId?: string; price?: string; images?: string[] };
+type Category = { id: string; name: string; variants?: string[] };
+type CardItem = { id: string; title: string; description?: string; categoryId?: string; prices?: Record<string, string>; images?: string[] };
 
 function uid(prefix = "id") {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
@@ -22,8 +22,8 @@ export default function OnlineStore() {
       if (raw) return JSON.parse(raw);
     } catch {}
     return [
-      { id: "c_coffee", name: "Coffee" },
-      { id: "c_merch", name: "Merch" },
+      { id: "c_coffee", name: "Drink", variants: ["Medium", "Large"] },
+      { id: "c_beans", name: "Coffee Bean", variants: ["250g", "500g", "1000g"] },
     ];
   });
 
@@ -51,18 +51,21 @@ export default function OnlineStore() {
   const [catOpen, setCatOpen] = useState(false);
   const [editingCat, setEditingCat] = useState<Category | null>(null);
   const [catName, setCatName] = useState("");
+  const [catVariantsText, setCatVariantsText] = useState(""); // comma separated
 
   // Card modal state
   const [cardOpen, setCardOpen] = useState(false);
+  const [editingCard, setEditingCard] = useState<CardItem | null>(null);
   const [cardTitle, setCardTitle] = useState("");
   const [cardDesc, setCardDesc] = useState("");
   const [cardCat, setCardCat] = useState<string | undefined>(undefined);
-  const [cardPrice, setCardPrice] = useState("");
+  const [cardPrices, setCardPrices] = useState<Record<string, string>>({});
   const [cardImages, setCardImages] = useState<string[]>([]);
 
   function openNewCategory() {
     setEditingCat(null);
     setCatName("");
+    setCatVariantsText("");
     setCatOpen(true);
   }
 
@@ -70,10 +73,14 @@ export default function OnlineStore() {
     if (e) e.preventDefault();
     const name = catName.trim();
     if (!name) return alert("Category name required");
+    const variants = catVariantsText
+      .split(',')
+      .map((v) => v.trim())
+      .filter(Boolean);
     if (editingCat) {
-      setCategories((prev) => prev.map((c) => (c.id === editingCat.id ? { ...c, name } : c)));
+      setCategories((prev) => prev.map((c) => (c.id === editingCat.id ? { ...c, name, variants } : c)));
     } else {
-      setCategories((prev) => [...prev, { id: uid("cat"), name }]);
+      setCategories((prev) => [...prev, { id: uid("cat"), name, variants }]);
     }
     setCatOpen(false);
   }
@@ -81,6 +88,7 @@ export default function OnlineStore() {
   function editCategory(c: Category) {
     setEditingCat(c);
     setCatName(c.name);
+    setCatVariantsText((c.variants || []).join(', '));
     setCatOpen(true);
   }
 
@@ -95,28 +103,60 @@ export default function OnlineStore() {
     setCardImages(urls);
   }
 
-  function saveCard(e?: React.FormEvent) {
-    if (e) e.preventDefault();
-    if (!cardTitle.trim()) return alert("Title required");
-    const newCard: CardItem = {
-      id: uid("card"),
-      title: cardTitle,
-      description: cardDesc,
-      categoryId: cardCat,
-      price: cardPrice,
-      images: cardImages,
-    };
-    setCards((prev) => [newCard, ...prev]);
-    setCardOpen(false);
-    // reset
+  function openNewCard() {
+    setEditingCard(null);
     setCardTitle("");
     setCardDesc("");
     setCardCat(undefined);
-    setCardPrice("");
+    setCardPrices({});
+    setCardImages([]);
+    setCardOpen(true);
+  }
+
+  function openEditCard(card: CardItem) {
+    setEditingCard(card);
+    setCardTitle(card.title);
+    setCardDesc(card.description || "");
+    setCardCat(card.categoryId);
+    setCardPrices(card.prices || {});
+    setCardImages(card.images || []);
+    setCardOpen(true);
+  }
+
+  function saveCard(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (!cardTitle.trim()) return alert("Title required");
+    const item: CardItem = {
+      id: editingCard ? editingCard.id : uid("card"),
+      title: cardTitle,
+      description: cardDesc,
+      categoryId: cardCat,
+      prices: cardPrices,
+      images: cardImages,
+    };
+    if (editingCard) {
+      setCards((prev) => prev.map((c) => (c.id === editingCard.id ? item : c)));
+    } else {
+      setCards((prev) => [item, ...prev]);
+    }
+    setCardOpen(false);
+    setEditingCard(null);
+    setCardTitle("");
+    setCardDesc("");
+    setCardCat(undefined);
+    setCardPrices({});
     setCardImages([]);
   }
 
+  function deleteCard(card: CardItem) {
+    if (!confirm(`Delete card ${card.title}?`)) return;
+    setCards((prev) => prev.filter((c) => c.id !== card.id));
+  }
+
   const categoriesMap = useMemo(() => Object.fromEntries(categories.map((c) => [c.id, c])), [categories]);
+
+  // Variants for selected card category
+  const currentVariants = cardCat ? categoriesMap[cardCat]?.variants ?? [] : [];
 
   return (
     <DashboardLayout title="Online Store">
@@ -130,7 +170,10 @@ export default function OnlineStore() {
               <div className="flex flex-col gap-2">
                 {categories.map((c) => (
                   <div key={c.id} className="flex items-center justify-between gap-2">
-                    <div>{c.name}</div>
+                    <div>
+                      <div className="font-medium">{c.name}</div>
+                      <div className="text-xs text-muted-foreground">{(c.variants || []).join(', ')}</div>
+                    </div>
                     <div className="flex gap-2">
                       <Button size="sm" variant="secondary" onClick={() => editCategory(c)}>
                         Edit
@@ -153,66 +196,15 @@ export default function OnlineStore() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold">Cards</h2>
             <div className="flex items-center gap-2">
-              <Dialog open={cardOpen} onOpenChange={setCardOpen}>
-                <DialogTrigger asChild>
-                  <Button>Add Card</Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl">
-                  <DialogHeader>
-                    <DialogTitle>Add Card</DialogTitle>
-                    <DialogDescription>Provide card details and category.</DialogDescription>
-                  </DialogHeader>
-                  <form className="grid gap-4" onSubmit={saveCard}>
-                    <div className="grid gap-2">
-                      <Label>Images (max 3)</Label>
-                      <Input type="file" accept="image/*" multiple onChange={onPickImages} />
-                      {cardImages.length > 0 && (
-                        <div className="flex gap-2 mt-1">
-                          {cardImages.map((src, i) => (
-                            <img key={i} src={src} alt="preview" className="h-16 w-16 object-cover rounded-md border" />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="grid gap-2">
-                      <Label>Title</Label>
-                      <Input value={cardTitle} onChange={(e) => setCardTitle(e.target.value)} required />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label>Description</Label>
-                      <Textarea value={cardDesc} onChange={(e) => setCardDesc(e.target.value)} />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label>Category</Label>
-                      <Select onValueChange={(v) => setCardCat(v)}>
-                        <SelectTrigger className="w-[200px]">
-                          <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {categories.map((c) => (
-                            <SelectItem key={c.id} value={c.id}>
-                              {c.name}
-                            </SelectItem>
-                          ))}
-                          <SelectItem key="uncategorized" value={undefined as any}>Uncategorized</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid gap-2">
-                      <Label>Price</Label>
-                      <Input type="number" min="0" step="0.01" value={cardPrice} onChange={(e) => setCardPrice(e.target.value)} />
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <Button type="button" variant="secondary" onClick={() => setCardOpen(false)}>
-                        Cancel
-                      </Button>
-                      <Button type="submit">Save Card</Button>
-                    </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
+              <Button onClick={openNewCard}>Add Card</Button>
 
-              <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(JSON.stringify(cards)); alert("Copied cards JSON to clipboard"); }}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  navigator.clipboard?.writeText(JSON.stringify(cards));
+                  alert("Copied cards JSON to clipboard");
+                }}
+              >
                 Export
               </Button>
             </div>
@@ -229,10 +221,21 @@ export default function OnlineStore() {
                     ) : (
                       <div className="h-20 w-20 rounded-md bg-muted" />
                     )}
-                    <div>
+                    <div className="flex-1">
                       <div className="font-semibold">{card.title}</div>
                       <div className="text-sm text-muted-foreground">{card.description}</div>
-                      <div className="text-xs mt-2">{card.price ? `$${card.price}` : ""} · {card.categoryId ? categoriesMap[card.categoryId]?.name ?? "" : "Uncategorized"}</div>
+                      <div className="text-xs mt-2">
+                        {card.prices && Object.keys(card.prices).length > 0
+                          ? Object.entries(card.prices)
+                              .map(([k, v]) => `${k}: $${v}`)
+                              .join(' · ')
+                          : ''}
+                        {card.categoryId ? ` · ${categoriesMap[card.categoryId]?.name ?? ''}` : ' · Uncategorized'}
+                      </div>
+                      <div className="mt-3 flex gap-2">
+                        <Button size="sm" variant="secondary" onClick={() => openEditCard(card)}>Edit</Button>
+                        <Button size="sm" variant="destructive" onClick={() => deleteCard(card)}>Delete</Button>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -242,17 +245,100 @@ export default function OnlineStore() {
         </div>
       </div>
 
+      {/* Card Dialog */}
+      <Dialog open={cardOpen} onOpenChange={setCardOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{editingCard ? 'Edit Card' : 'Add Card'}</DialogTitle>
+            <DialogDescription>Provide card details and category.</DialogDescription>
+          </DialogHeader>
+          <form className="grid gap-4" onSubmit={saveCard}>
+            <div className="grid gap-2">
+              <Label>Images (max 3)</Label>
+              <Input type="file" accept="image/*" multiple onChange={onPickImages} />
+              {cardImages.length > 0 && (
+                <div className="flex gap-2 mt-1">
+                  {cardImages.map((src, i) => (
+                    <img key={i} src={src} alt="preview" className="h-16 w-16 object-cover rounded-md border" />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="grid gap-2">
+              <Label>Title</Label>
+              <Input value={cardTitle} onChange={(e) => setCardTitle(e.target.value)} required />
+            </div>
+
+            <div className="grid gap-2">
+              <Label>Description</Label>
+              <Textarea value={cardDesc} onChange={(e) => setCardDesc(e.target.value)} />
+            </div>
+
+            <div className="grid gap-2">
+              <Label>Category</Label>
+              <Select onValueChange={(v) => setCardCat(v)} value={cardCat as any}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                  <SelectItem key="uncategorized" value={undefined as any}>
+                    Uncategorized
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Prices per variant for the selected category */}
+            <div className="grid gap-2">
+              <Label>Prices</Label>
+              <div className="grid gap-2">
+                {(cardCat ? categoriesMap[cardCat]?.variants || [] : []).length > 0 ? (
+                  (categoriesMap[cardCat!]?.variants || []).map((v) => (
+                    <div key={v} className="grid grid-cols-2 gap-2">
+                      <div className="py-2">{v}</div>
+                      <Input type="number" min="0" step="0.01" value={cardPrices[v] ?? ''} onChange={(e) => setCardPrices((prev) => ({ ...prev, [v]: e.target.value }))} />
+                    </div>
+                  ))
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="py-2">Default</div>
+                    <Input type="number" min="0" step="0.01" value={cardPrices['Default'] ?? ''} onChange={(e) => setCardPrices((prev) => ({ ...prev, ['Default']: e.target.value }))} />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => { setCardOpen(false); setEditingCard(null); }}>
+                Cancel
+              </Button>
+              <Button type="submit">Save Card</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {/* Category Dialog */}
       <Dialog open={catOpen} onOpenChange={setCatOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{editingCat ? "Edit Category" : "Add Category"}</DialogTitle>
-            <DialogDescription>Categories help organize cards in the store.</DialogDescription>
+            <DialogDescription>Categories help organize cards in the store. Add variants separated by comma (eg: Medium, Large)</DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); saveCategory(); }}>
             <div className="grid gap-2">
               <Label>Name</Label>
               <Input value={catName} onChange={(e) => setCatName(e.target.value)} required />
+            </div>
+            <div className="grid gap-2">
+              <Label>Variants (comma separated)</Label>
+              <Input value={catVariantsText} onChange={(e) => setCatVariantsText(e.target.value)} placeholder="e.g. Medium, Large" />
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setCatOpen(false)}>
