@@ -909,11 +909,11 @@ export default function CustomerService() {
                   <SelectValue placeholder="Priority" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="All">All Priorities</SelectItem>
-                  <SelectItem value="Low">Low</SelectItem>
-                  <SelectItem value="Medium">Medium</SelectItem>
-                  <SelectItem value="High">High</SelectItem>
-                  <SelectItem value="Critical">Critical</SelectItem>
+                  <SelectItem key="priority-all" value="All">All Priorities</SelectItem>
+                  <SelectItem key="priority-low" value="Low">Low</SelectItem>
+                  <SelectItem key="priority-medium" value="Medium">Medium</SelectItem>
+                  <SelectItem key="priority-high" value="High">High</SelectItem>
+                  <SelectItem key="priority-critical" value="Critical">Critical</SelectItem>
                 </SelectContent>
               </Select>
             </div>
