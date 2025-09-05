@@ -155,8 +155,41 @@ export default function OnlineStore() {
 
   const categoriesMap = useMemo(() => Object.fromEntries(categories.map((c) => [c.id, c])), [categories]);
 
+  // Infer variants from category name if not provided
+  function inferVariantsByName(name?: string) {
+    if (!name) return [] as string[];
+    const n = name.toLowerCase();
+    if (n.includes("drink") || n.includes("beverage") || n.includes("coffee" ) && n.includes("drink")) return ["Medium", "Large"];
+    if (n.includes("bean") || n.includes("coffee")) return ["250g", "500g", "750g", "1000g"];
+    return [] as string[];
+  }
+
+  function getVariantsForCategory(catId?: string) {
+    if (!catId) return [] as string[];
+    const cat = categoriesMap[catId];
+    if (!cat) return [];
+    if (cat.variants && cat.variants.length > 0) return cat.variants;
+    return inferVariantsByName(cat.name);
+  }
+
+  // When category changes in the card form, ensure cardPrices keys match variants
+  React.useEffect(() => {
+    const variants = cardCat ? getVariantsForCategory(cardCat) : [];
+    setCardPrices((prev) => {
+      const next: Record<string, string> = {};
+      if (variants.length > 0) {
+        variants.forEach((v) => {
+          next[v] = prev[v] ?? "";
+        });
+      } else {
+        next["Default"] = prev["Default"] ?? "";
+      }
+      return next;
+    });
+  }, [cardCat, categoriesMap]);
+
   // Variants for selected card category
-  const currentVariants = cardCat ? categoriesMap[cardCat]?.variants ?? [] : [];
+  const currentVariants = cardCat ? getVariantsForCategory(cardCat) : [];
 
   return (
     <DashboardLayout title="Online Store">
