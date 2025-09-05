@@ -51,7 +51,6 @@ export default function OnlineStore() {
   const [catOpen, setCatOpen] = useState(false);
   const [editingCat, setEditingCat] = useState<Category | null>(null);
   const [catName, setCatName] = useState("");
-  const [catVariantsText, setCatVariantsText] = useState(""); // comma separated
 
   // Card modal state
   const [cardOpen, setCardOpen] = useState(false);
@@ -65,7 +64,6 @@ export default function OnlineStore() {
   function openNewCategory() {
     setEditingCat(null);
     setCatName("");
-    setCatVariantsText("");
     setCatOpen(true);
   }
 
@@ -73,14 +71,10 @@ export default function OnlineStore() {
     if (e) e.preventDefault();
     const name = catName.trim();
     if (!name) return alert("Category name required");
-    const variants = catVariantsText
-      .split(',')
-      .map((v) => v.trim())
-      .filter(Boolean);
     if (editingCat) {
-      setCategories((prev) => prev.map((c) => (c.id === editingCat.id ? { ...c, name, variants } : c)));
+      setCategories((prev) => prev.map((c) => (c.id === editingCat.id ? { ...c, name } : c)));
     } else {
-      setCategories((prev) => [...prev, { id: uid("cat"), name, variants }]);
+      setCategories((prev) => [...prev, { id: uid("cat"), name }]);
     }
     setCatOpen(false);
   }
@@ -88,7 +82,6 @@ export default function OnlineStore() {
   function editCategory(c: Category) {
     setEditingCat(c);
     setCatName(c.name);
-    setCatVariantsText((c.variants || []).join(', '));
     setCatOpen(true);
   }
 
@@ -205,7 +198,6 @@ export default function OnlineStore() {
                   <div key={c.id} className="flex items-center justify-between gap-2">
                     <div>
                       <div className="font-medium">{c.name}</div>
-                      <div className="text-xs text-muted-foreground">{(c.variants || []).join(', ')}</div>
                     </div>
                     <div className="flex gap-2">
                       <Button size="sm" variant="secondary" onClick={() => editCategory(c)}>
@@ -368,10 +360,6 @@ export default function OnlineStore() {
             <div className="grid gap-2">
               <Label>Name</Label>
               <Input value={catName} onChange={(e) => setCatName(e.target.value)} required />
-            </div>
-            <div className="grid gap-2">
-              <Label>Variants (comma separated)</Label>
-              <Input value={catVariantsText} onChange={(e) => setCatVariantsText(e.target.value)} placeholder="e.g. Medium, Large" />
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setCatOpen(false)}>
