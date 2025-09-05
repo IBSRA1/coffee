@@ -1,4 +1,5 @@
 import { useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,23 +10,31 @@ export default function AddProductButton() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
-  const [cat, setCat] = useState<"coffee bean" | "coffee" | "drink">("drink");
-  const labels = cat === "drink" ? ["Small", "Medium", "Large"] : ["250g", "500g", "1000g"];
-  const [prices, setPrices] = useState<Record<string, string>>({ Small: "", Medium: "", Large: "" });
+  const [cat, setCat] = useState<"coffee bean" | "drink">("drink");
+  const labels = cat === "drink" ? ["Medium", "Large"] : ["250g", "500g", "1000g"];
+  const initialPrices = labels.reduce((acc, l) => ({ ...acc, [l]: "" }), {} as Record<string, string>);
+  const [prices, setPrices] = useState<Record<string, string>>(initialPrices);
   const [images, setImages] = useState<string[]>([]);
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const urls = Array.from(e.target.files || []).slice(0,3).map(f=>URL.createObjectURL(f));
+    const urls = Array.from(e.target.files || []).slice(0, 3).map((f) => URL.createObjectURL(f));
     setImages(urls);
   }
-  function onCat(val: "coffee bean" | "coffee" | "drink") {
+  function onCat(val: "coffee bean" | "drink") {
     setCat(val);
-    const next: Record<string,string> = {} as any;
-    (val === "drink" ? ["Small","Medium","Large"] : ["250g","500g","1000g"]).forEach(l=>next[l]="");
+    const next: Record<string, string> = {} as any;
+    (val === "drink" ? ["Medium", "Large"] : ["250g", "500g", "1000g"]).forEach((l) => (next[l] = ""));
     setPrices(next);
   }
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setOpen(false);
+    // Persist to localStorage as a simple mock persistence
+    try {
+      const raw = localStorage.getItem("custom_products");
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.push({ id: `custom_${Date.now()}`, name, desc, cat, prices, images });
+      localStorage.setItem("custom_products", JSON.stringify(arr));
+    } catch {}
     alert("Product submitted");
   }
   return (
