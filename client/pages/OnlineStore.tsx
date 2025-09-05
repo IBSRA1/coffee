@@ -194,7 +194,7 @@ export default function OnlineStore() {
                               {c.name}
                             </SelectItem>
                           ))}
-                          <SelectItem value={undefined as any}>Uncategorized</SelectItem>
+                          <SelectItem key="uncategorized" value={undefined as any}>Uncategorized</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
