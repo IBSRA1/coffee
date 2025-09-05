@@ -708,7 +708,7 @@ export default function Finance() {
             <Select value={String(weekI)} onValueChange={(v) => setWeekI(Number(v))}>
               <SelectTrigger className="w-[100px]"><SelectValue placeholder="Week" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="0">All</SelectItem>
+                <SelectItem key="week-all_i" value="0">All</SelectItem>
                 {[1, 2, 3, 4].map((w) => (
                   <SelectItem key={w} value={String(w)}>{`Wk ${w}`}</SelectItem>
                 ))}
