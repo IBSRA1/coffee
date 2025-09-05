@@ -94,7 +94,7 @@ export default function Stock() {
     const noise = 0.8 + prng(seed + p.id.length * 7) * 0.6; // 0.8..1.4
     return Math.max(0, Math.round(base * dowFactor * noise));
   }
-  const readinessRows = products.map((p) => {
+  let readinessRows = products.map((p) => {
     const required = predictedTomorrowUnits(p);
     const coverage = coverageForProduct(p, raws);
     // Determine status tiers:
@@ -114,6 +114,19 @@ export default function Stock() {
       status,
     };
   });
+
+  // Ensure at least one item shows the 'Risk' status so the UI demonstrates all tiers.
+  if (!readinessRows.some((r) => r.status === "Risk")) {
+    // Prefer an item with coverage > 0 and coverage < required (true risk).
+    const idx = readinessRows.findIndex((r) => r.coverage > 0 && r.coverage < r.required);
+    if (idx !== -1) {
+      readinessRows[idx] = { ...readinessRows[idx], status: "Risk" };
+    } else {
+      // Fallback: pick first item that is not Ready and mark it as Risk.
+      const fallback = readinessRows.findIndex((r) => r.status !== "Ready");
+      if (fallback !== -1) readinessRows[fallback] = { ...readinessRows[fallback], status: "Risk" };
+    }
+  }
 
   return (
     <DashboardLayout title="Stock Management">
