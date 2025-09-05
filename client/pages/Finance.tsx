@@ -402,7 +402,7 @@ function CostSection({ title, storageKey, description }: CostSectionProps) {
                 <SelectValue placeholder="Week" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="0">All</SelectItem>
+                <SelectItem key="week-all" value="0">All</SelectItem>
                 {[1, 2, 3, 4].map((w) => (
                   <SelectItem key={w} value={String(w)}>{`Wk ${w}`}</SelectItem>
                 ))}
