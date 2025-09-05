@@ -689,10 +689,10 @@ export default function Finance() {
             <Select value={String(quarterI)} onValueChange={(v) => setQuarterI(Number(v) as any)}>
               <SelectTrigger className="w-[100px]"><SelectValue placeholder="Quarter" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">Q1</SelectItem>
-                <SelectItem value="2">Q2</SelectItem>
-                <SelectItem value="3">Q3</SelectItem>
-                <SelectItem value="4">Q4</SelectItem>
+                <SelectItem key="q1_i" value="1">Q1</SelectItem>
+                <SelectItem key="q2_i" value="2">Q2</SelectItem>
+                <SelectItem key="q3_i" value="3">Q3</SelectItem>
+                <SelectItem key="q4_i" value="4">Q4</SelectItem>
               </SelectContent>
             </Select>
             <Select value={String(effectiveMonthI)} onValueChange={(v) => setMonthI(Number(v))}>
