@@ -92,7 +92,7 @@ export default function DashboardLayout({
 }) {
   const navigate = useNavigate();
   const loc = useLocation();
-  useEffect(() => {
+  React.useEffect(() => {
     if (loc.pathname !== "/login") {
       try {
         const authed = localStorage.getItem("auth") === "1";
