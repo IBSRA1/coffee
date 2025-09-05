@@ -893,12 +893,12 @@ export default function CustomerService() {
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="All">All Types</SelectItem>
-                  <SelectItem value="Quality">Quality</SelectItem>
-                  <SelectItem value="Service">Service</SelectItem>
-                  <SelectItem value="Delivery">Delivery</SelectItem>
-                  <SelectItem value="Price">Price</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
+                  <SelectItem key="type-all" value="All">All Types</SelectItem>
+                  <SelectItem key="type-quality" value="Quality">Quality</SelectItem>
+                  <SelectItem key="type-service" value="Service">Service</SelectItem>
+                  <SelectItem key="type-delivery" value="Delivery">Delivery</SelectItem>
+                  <SelectItem key="type-price" value="Price">Price</SelectItem>
+                  <SelectItem key="type-other" value="Other">Other</SelectItem>
                 </SelectContent>
               </Select>
               <Select
