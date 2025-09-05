@@ -23,7 +23,7 @@ export default function OnlineStore() {
     } catch {}
     return [
       { id: "c_coffee", name: "Drink", variants: ["Medium", "Large"] },
-      { id: "c_beans", name: "Coffee Bean", variants: ["250g", "500g", "1000g"] },
+      { id: "c_beans", name: "Coffee Bean", variants: ["250g", "500g", "750g", "1000g"] },
     ];
   });
 
