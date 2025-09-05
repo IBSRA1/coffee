@@ -658,7 +658,7 @@ export default function CustomerService() {
               <SelectValue placeholder="Age Group" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="All">All</SelectItem>
+              <SelectItem key="age-all" value="All">All</SelectItem>
               {AGE_GROUPS.map((g) => (
                 <SelectItem key={g} value={g}>
                   {g}
