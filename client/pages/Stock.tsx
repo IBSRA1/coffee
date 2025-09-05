@@ -19,7 +19,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useMemo, useState } from "react";
-import AddProductButton from "@/components/stock/AddProductButton";
 
 // Demo stock model
 type Raw = { id: string; name: string; unit: string; qty: number };
@@ -118,11 +117,6 @@ export default function Stock() {
 
   return (
     <DashboardLayout title="Stock Management">
-      {/* Actions */}
-      <div className="mb-4 flex justify-end">
-        <AddProductButton />
-      </div>
-
       {/* Readiness & Coverage table */}
       <div className="mb-6">
         <Card>
