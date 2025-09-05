@@ -49,11 +49,11 @@ export default function AddProductButton() {
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="grid gap-2">
-            <Label>Images</Label>
+            <Label>Images (max 3)</Label>
             <Input type="file" accept="image/*" multiple onChange={onPick} />
-            {images.length>0 && (
+            {images.length > 0 && (
               <div className="flex gap-2 mt-1">
-                {images.map((src,i)=>(
+                {images.map((src, i) => (
                   <img key={i} src={src} alt="preview" className="h-16 w-16 object-cover rounded-md border" />
                 ))}
               </div>
@@ -61,17 +61,16 @@ export default function AddProductButton() {
           </div>
           <div className="grid gap-2">
             <Label>Product Name</Label>
-            <Input value={name} onChange={(e)=>setName(e.target.value)} required />
+            <Input value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
           <div className="grid gap-2">
             <Label>Description</Label>
-            <Textarea value={desc} onChange={(e)=>setDesc(e.target.value)} />
+            <Textarea value={desc} onChange={(e) => setDesc(e.target.value)} />
           </div>
           <div className="grid gap-2">
             <Label>Category</Label>
-            <select className="border rounded-md h-9 px-3 text-sm" value={cat} onChange={(e)=>onCat(e.target.value as any)}>
+            <select className="border rounded-md h-9 px-3 text-sm" value={cat} onChange={(e) => onCat(e.target.value as any)}>
               <option value="coffee bean">Coffee Bean</option>
-              <option value="coffee">Coffee</option>
               <option value="drink">Drink</option>
             </select>
           </div>
@@ -90,7 +89,7 @@ export default function AddProductButton() {
                     <tr key={vl} className="border-t">
                       <td className="p-2">{vl}</td>
                       <td className="p-2">
-                        <Input type="number" min="0" step="0.01" value={prices[vl] ?? ""} onChange={(e)=>setPrices(prev=>({ ...prev, [vl]: e.target.value }))} />
+                        <Input type="number" min="0" step="0.01" value={prices[vl] ?? ""} onChange={(e) => setPrices((prev) => ({ ...prev, [vl]: e.target.value }))} />
                       </td>
                     </tr>
                   ))}
@@ -99,7 +98,9 @@ export default function AddProductButton() {
             </div>
           </div>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={()=>setOpen(false)}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
             <Button type="submit">Save Product</Button>
           </div>
         </form>
