@@ -65,6 +65,7 @@ function NavItems() {
     { to: "/stock", label: "Stock", icon: PackageSearch },
     { to: "/finance", label: "Finance", icon: PiggyBank },
     { to: "/customer-service", label: "Customer Service", icon: Headphones },
+    { to: "/online-store", label: "Online Store", icon: PackageSearch },
   ];
 
   return (
