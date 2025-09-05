@@ -135,7 +135,7 @@ export default function DashboardLayout({
               </h1>
               <div className="hidden md:flex items-center gap-2 ml-auto">
                 <Input placeholder="Search…" className="w-64" />
-                <AddProductButton />
+                <NavLink to="/online-store"><Button>Online Store</Button></NavLink>
                 <Button variant="secondary" onClick={() => window.print()}>Export PDF</Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
