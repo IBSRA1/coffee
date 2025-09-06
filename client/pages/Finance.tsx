@@ -373,10 +373,10 @@ function CostSection({ title, storageKey, description }: CostSectionProps) {
                 <SelectValue placeholder="Quarter" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">Q1</SelectItem>
-                <SelectItem value="2">Q2</SelectItem>
-                <SelectItem value="3">Q3</SelectItem>
-                <SelectItem value="4">Q4</SelectItem>
+                <SelectItem key="q1" value="1">Q1</SelectItem>
+                <SelectItem key="q2" value="2">Q2</SelectItem>
+                <SelectItem key="q3" value="3">Q3</SelectItem>
+                <SelectItem key="q4" value="4">Q4</SelectItem>
               </SelectContent>
             </Select>
             <Select
@@ -402,7 +402,7 @@ function CostSection({ title, storageKey, description }: CostSectionProps) {
                 <SelectValue placeholder="Week" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="0">All</SelectItem>
+                <SelectItem key="week-all" value="0">All</SelectItem>
                 {[1, 2, 3, 4].map((w) => (
                   <SelectItem key={w} value={String(w)}>{`Wk ${w}`}</SelectItem>
                 ))}
@@ -689,10 +689,10 @@ export default function Finance() {
             <Select value={String(quarterI)} onValueChange={(v) => setQuarterI(Number(v) as any)}>
               <SelectTrigger className="w-[100px]"><SelectValue placeholder="Quarter" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">Q1</SelectItem>
-                <SelectItem value="2">Q2</SelectItem>
-                <SelectItem value="3">Q3</SelectItem>
-                <SelectItem value="4">Q4</SelectItem>
+                <SelectItem key="q1_i" value="1">Q1</SelectItem>
+                <SelectItem key="q2_i" value="2">Q2</SelectItem>
+                <SelectItem key="q3_i" value="3">Q3</SelectItem>
+                <SelectItem key="q4_i" value="4">Q4</SelectItem>
               </SelectContent>
             </Select>
             <Select value={String(effectiveMonthI)} onValueChange={(v) => setMonthI(Number(v))}>
@@ -708,7 +708,7 @@ export default function Finance() {
             <Select value={String(weekI)} onValueChange={(v) => setWeekI(Number(v))}>
               <SelectTrigger className="w-[100px]"><SelectValue placeholder="Week" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="0">All</SelectItem>
+                <SelectItem key="week-all_i" value="0">All</SelectItem>
                 {[1, 2, 3, 4].map((w) => (
                   <SelectItem key={w} value={String(w)}>{`Wk ${w}`}</SelectItem>
                 ))}

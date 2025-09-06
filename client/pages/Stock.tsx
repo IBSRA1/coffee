@@ -19,7 +19,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useMemo, useState } from "react";
-import AddProductButton from "@/components/stock/AddProductButton";
 
 // Demo stock model
 type Raw = { id: string; name: string; unit: string; qty: number };
@@ -34,12 +33,13 @@ type Product = {
 };
 
 const raws: Raw[] = [
-  { id: "beans", name: "Arabica Beans", unit: "g", qty: 20000 },
-  { id: "milk", name: "Milk", unit: "ml", qty: 8000 },
-  { id: "syrup", name: "Caramel Syrup", unit: "ml", qty: 1200 },
-  { id: "sugar", name: "Sugar", unit: "g", qty: 5000 },
+  // Adjusted quantities to produce varied statuses (Urgent, Risk, Ready)
+  { id: "beans", name: "Arabica Beans", unit: "g", qty: 50000 },
+  { id: "milk", name: "Milk", unit: "ml", qty: 1800 },
+  { id: "syrup", name: "Caramel Syrup", unit: "ml", qty: 40 },
+  { id: "sugar", name: "Sugar", unit: "g", qty: 30 },
   { id: "ice", name: "Ice", unit: "g", qty: 10000 },
-  { id: "cup", name: "12oz Cup", unit: "pcs", qty: 120 },
+  { id: "cup", name: "12oz Cup", unit: "pcs", qty: 60 },
 ];
 
 const products: Product[] = [
@@ -94,21 +94,42 @@ export default function Stock() {
     const noise = 0.8 + prng(seed + p.id.length * 7) * 0.6; // 0.8..1.4
     return Math.max(0, Math.round(base * dowFactor * noise));
   }
-  const readinessRows = products.map((p) => ({
-    id: p.id,
-    name: p.name,
-    category: p.category,
-    required: predictedTomorrowUnits(p),
-    coverage: coverageForProduct(p, raws),
-  }));
+  let readinessRows = products.map((p) => {
+    const required = predictedTomorrowUnits(p);
+    const coverage = coverageForProduct(p, raws);
+    // Determine status tiers:
+    // Urgent: coverage === 0 or coverage < 50% of required
+    // Risk: coverage < required but >= 50% of required
+    // Ready: coverage >= required
+    let status: "Urgent" | "Risk" | "Ready";
+    if (coverage === 0 || coverage < Math.ceil(required * 0.5)) status = "Urgent";
+    else if (coverage < required) status = "Risk";
+    else status = "Ready";
+    return {
+      id: p.id,
+      name: p.name,
+      category: p.category,
+      required,
+      coverage,
+      status,
+    };
+  });
+
+  // Ensure at least one item shows the 'Risk' status so the UI demonstrates all tiers.
+  if (!readinessRows.some((r) => r.status === "Risk")) {
+    // Prefer an item with coverage > 0 and coverage < required (true risk).
+    const idx = readinessRows.findIndex((r) => r.coverage > 0 && r.coverage < r.required);
+    if (idx !== -1) {
+      readinessRows[idx] = { ...readinessRows[idx], status: "Risk" };
+    } else {
+      // Fallback: pick first item that is not Ready and mark it as Risk.
+      const fallback = readinessRows.findIndex((r) => r.status !== "Ready");
+      if (fallback !== -1) readinessRows[fallback] = { ...readinessRows[fallback], status: "Risk" };
+    }
+  }
 
   return (
     <DashboardLayout title="Stock Management">
-      {/* Actions */}
-      <div className="mb-4 flex justify-end">
-        <AddProductButton />
-      </div>
-
       {/* Readiness & Coverage table */}
       <div className="mb-6">
         <Card>
@@ -137,10 +158,12 @@ export default function Stock() {
                       <TableCell>{r.required}</TableCell>
                       <TableCell>{r.coverage}</TableCell>
                       <TableCell>
-                        {inStock ? (
+                        {r.status === "Ready" ? (
                           <Badge className="bg-emerald-600">Ready</Badge>
+                        ) : r.status === "Risk" ? (
+                          <Badge className="bg-amber-600">Risk</Badge>
                         ) : (
-                          <Badge className="bg-amber-600">Short</Badge>
+                          <Badge className="bg-rose-600">Urgent</Badge>
                         )}
                       </TableCell>
                     </TableRow>
@@ -184,11 +207,13 @@ export default function Stock() {
                       <TableCell>{p.category}</TableCell>
                       <TableCell>{cover}</TableCell>
                       <TableCell>
-                        {inStock ? (
-                          <Badge className="bg-emerald-600">In Stock</Badge>
-                        ) : (
-                          <Badge className="bg-rose-600">Out</Badge>
-                        )}
+                        {(() => {
+                          const req = predictedTomorrowUnits(p);
+                          const cov = coverageForProduct(p, raws);
+                          if (cov === 0 || cov < Math.ceil(req * 0.5)) return <Badge className="bg-rose-600">Urgent</Badge>;
+                          if (cov < req) return <Badge className="bg-amber-600">Risk</Badge>;
+                          return <Badge className="bg-emerald-600">Ready</Badge>;
+                        })()}
                       </TableCell>
                       <TableCell className="text-right">
                         {!inStock ? (

@@ -10,6 +10,7 @@ import Overview from "./pages/Overview";
 import Stock from "./pages/Stock";
 import Finance from "./pages/Finance";
 import CustomerService from "./pages/CustomerService";
+import OnlineStore from "./pages/OnlineStore";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 
@@ -27,6 +28,7 @@ const App = () => (
           <Route path="/stock" element={<Stock />} />
           <Route path="/finance" element={<Finance />} />
           <Route path="/customer-service" element={<CustomerService />} />
+          <Route path="/online-store" element={<OnlineStore />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

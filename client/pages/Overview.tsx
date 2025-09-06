@@ -323,7 +323,7 @@ export default function Overview() {
             <SelectValue placeholder="Year" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Years</SelectItem>
+            <SelectItem key="all-years" value="all">All Years</SelectItem>
             {years.map((y) => (
               <SelectItem key={y} value={String(y)}>
                 {y}
@@ -341,11 +341,11 @@ export default function Overview() {
             <SelectValue placeholder="Quarter" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="1">Q1</SelectItem>
-            <SelectItem value="2">Q2</SelectItem>
-            <SelectItem value="3">Q3</SelectItem>
-            <SelectItem value="4">Q4</SelectItem>
+            <SelectItem key="all-quarters" value="all">All</SelectItem>
+            <SelectItem key="q1" value="1">Q1</SelectItem>
+            <SelectItem key="q2" value="2">Q2</SelectItem>
+            <SelectItem key="q3" value="3">Q3</SelectItem>
+            <SelectItem key="q4" value="4">Q4</SelectItem>
           </SelectContent>
         </Select>
         <Select
@@ -368,7 +368,7 @@ export default function Overview() {
             <SelectValue placeholder="Week" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="0">All</SelectItem>
+            <SelectItem key="week-all" value="0">All</SelectItem>
             {[1, 2, 3, 4].map((w) => (
               <SelectItem key={w} value={String(w)}>{`Wk ${w}`}</SelectItem>
             ))}

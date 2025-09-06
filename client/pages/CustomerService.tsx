@@ -602,10 +602,10 @@ export default function CustomerService() {
               <SelectValue placeholder="Quarter" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="1">Q1</SelectItem>
-              <SelectItem value="2">Q2</SelectItem>
-              <SelectItem value="3">Q3</SelectItem>
-              <SelectItem value="4">Q4</SelectItem>
+              <SelectItem key="q1" value="1">Q1</SelectItem>
+              <SelectItem key="q2" value="2">Q2</SelectItem>
+              <SelectItem key="q3" value="3">Q3</SelectItem>
+              <SelectItem key="q4" value="4">Q4</SelectItem>
             </SelectContent>
           </Select>
           <Select
@@ -631,7 +631,7 @@ export default function CustomerService() {
               <SelectValue placeholder="Week" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="0">All</SelectItem>
+              <SelectItem key="week-all" value="0">All</SelectItem>
               {[1, 2, 3, 4].map((w) => (
                 <SelectItem key={w} value={String(w)}>{`Wk ${w}`}</SelectItem>
               ))}
@@ -645,9 +645,9 @@ export default function CustomerService() {
               <SelectValue placeholder="Gender" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="All">All</SelectItem>
-              <SelectItem value="Male">Male</SelectItem>
-              <SelectItem value="Female">Female</SelectItem>
+              <SelectItem key="gender-all" value="All">All</SelectItem>
+              <SelectItem key="gender-male" value="Male">Male</SelectItem>
+              <SelectItem key="gender-female" value="Female">Female</SelectItem>
             </SelectContent>
           </Select>
           <Select
@@ -658,7 +658,7 @@ export default function CustomerService() {
               <SelectValue placeholder="Age Group" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="All">All</SelectItem>
+              <SelectItem key="age-all" value="All">All</SelectItem>
               {AGE_GROUPS.map((g) => (
                 <SelectItem key={g} value={g}>
                   {g}
@@ -893,12 +893,12 @@ export default function CustomerService() {
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="All">All Types</SelectItem>
-                  <SelectItem value="Quality">Quality</SelectItem>
-                  <SelectItem value="Service">Service</SelectItem>
-                  <SelectItem value="Delivery">Delivery</SelectItem>
-                  <SelectItem value="Price">Price</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
+                  <SelectItem key="type-all" value="All">All Types</SelectItem>
+                  <SelectItem key="type-quality" value="Quality">Quality</SelectItem>
+                  <SelectItem key="type-service" value="Service">Service</SelectItem>
+                  <SelectItem key="type-delivery" value="Delivery">Delivery</SelectItem>
+                  <SelectItem key="type-price" value="Price">Price</SelectItem>
+                  <SelectItem key="type-other" value="Other">Other</SelectItem>
                 </SelectContent>
               </Select>
               <Select
@@ -909,11 +909,11 @@ export default function CustomerService() {
                   <SelectValue placeholder="Priority" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="All">All Priorities</SelectItem>
-                  <SelectItem value="Low">Low</SelectItem>
-                  <SelectItem value="Medium">Medium</SelectItem>
-                  <SelectItem value="High">High</SelectItem>
-                  <SelectItem value="Critical">Critical</SelectItem>
+                  <SelectItem key="priority-all" value="All">All Priorities</SelectItem>
+                  <SelectItem key="priority-low" value="Low">Low</SelectItem>
+                  <SelectItem key="priority-medium" value="Medium">Medium</SelectItem>
+                  <SelectItem key="priority-high" value="High">High</SelectItem>
+                  <SelectItem key="priority-critical" value="Critical">Critical</SelectItem>
                 </SelectContent>
               </Select>
             </div>
