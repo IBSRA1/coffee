@@ -89,7 +89,13 @@ const SelectContent = React.forwardRef<
             "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
         )}
       >
-        {React.Children.toArray(children)}
+        {React.Children.map(children, (child, i) => {
+          if (React.isValidElement(child)) {
+            const key = child.key ?? `select-child-${i}`;
+            return React.cloneElement(child, { key } as any);
+          }
+          return child;
+        })}
       </SelectPrimitive.Viewport>
       <SelectScrollDownButton />
     </SelectPrimitive.Content>
